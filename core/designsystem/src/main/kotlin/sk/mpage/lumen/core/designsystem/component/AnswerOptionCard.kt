@@ -1,7 +1,9 @@
 package sk.mpage.lumen.core.designsystem.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,9 +21,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -32,6 +41,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import sk.mpage.lumen.core.designsystem.icon.LumoraIcons
+import sk.mpage.lumen.core.designsystem.modifier.pressScale
+import sk.mpage.lumen.core.designsystem.modifier.shake
 import sk.mpage.lumen.core.designsystem.preview.PreviewSurface
 import sk.mpage.lumen.core.designsystem.theme.Lumora
 
@@ -59,19 +70,47 @@ public fun AnswerOptionCard(
     val style = state.style()
     val gap = if (compact) Lumora.spacing.sm else Lumora.spacing.md
     val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val pop = remember { Animatable(1f) }
+    val motion = Lumora.motion
+    LaunchedEffect(state) {
+        if (state == AnswerState.CORRECT && !motion.isReduced) {
+            pop.snapTo(POP_SCALE)
+            pop.animateTo(1f, motion.correctPop())
+        }
+    }
+    val halo = Lumora.colors.success
+    val cardShape = MaterialTheme.shapes.medium
     Card(
         onClick = onClick,
         enabled = enabled,
+        interactionSource = interactionSource,
         modifier =
             modifier
-                .fillMaxWidth()
+                .shake(state == AnswerState.WRONG)
+                .pressScale(interactionSource)
+                .graphicsLayer {
+                    scaleX = pop.value
+                    scaleY = pop.value
+                }.drawBehind {
+                    if (state == AnswerState.CORRECT) {
+                        val spread = HALO_WIDTH.toPx()
+                        val outline =
+                            cardShape.createOutline(
+                                Size(size.width + spread * 2, size.height + spread * 2),
+                                layoutDirection,
+                                this,
+                            )
+                        translate(-spread, -spread) { drawOutline(outline, halo.copy(alpha = HALO_ALPHA)) }
+                    }
+                }.fillMaxWidth()
                 .heightIn(min = minHeight)
                 .clearAndSetSemantics {
                     role = Role.Button
                     contentDescription = description
                     stateDescription?.let { this.stateDescription = it }
                 },
-        shape = MaterialTheme.shapes.medium,
+        shape = cardShape,
         colors =
             CardDefaults.cardColors(
                 containerColor = style.container,
@@ -118,6 +157,10 @@ public fun AnswerOptionCard(
         }
     }
 }
+
+private const val POP_SCALE = 1.04f
+private const val HALO_ALPHA = 0.25f
+private val HALO_WIDTH = 4.dp
 
 private data class AnswerStyle(
     val container: Color,

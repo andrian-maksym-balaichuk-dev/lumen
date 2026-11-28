@@ -1,6 +1,11 @@
 package sk.mpage.lumen.feature.game.component
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +31,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,6 +67,14 @@ internal fun QuestionContent(
     modifier: Modifier = Modifier,
 ) {
     val motion = Lumora.motion
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(state.feedback) {
+        when (state.feedback) {
+            Feedback.Correct -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            is Feedback.Wrong, is Feedback.TimedOut -> haptics.performHapticFeedback(HapticFeedbackType.Reject)
+            null -> Unit
+        }
+    }
     val currentOnShown by rememberUpdatedState(onShown)
     LaunchedEffect(state.presentationId) {
         if (!motion.isReduced) delay(motion.optionStaggerMs.toLong() * (state.options.size - 1) + ENTER_SETTLE_MS)
@@ -90,6 +105,20 @@ internal fun QuestionContent(
 
 @Composable
 private fun QuestionText(state: GameUiState.Playing) {
+    val motion = Lumora.motion
+    AnimatedContent(
+        targetState = state,
+        contentKey = { it.presentationId },
+        transitionSpec = {
+            (fadeIn(motion.questionChange()) + slideInHorizontally(motion.questionChange()) { it / 4 })
+                .togetherWith(fadeOut(motion.questionChange()))
+        },
+        label = "Question",
+    ) { shown -> QuestionTextContent(shown) }
+}
+
+@Composable
+private fun QuestionTextContent(state: GameUiState.Playing) {
     Column(verticalArrangement = Arrangement.spacedBy(Lumora.spacing.sm)) {
         Text(
             text =

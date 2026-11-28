@@ -1,5 +1,8 @@
 package sk.mpage.lumen.feature.game.result
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,8 +25,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,6 +60,7 @@ import sk.mpage.lumen.core.ui.displayName
 import sk.mpage.lumen.core.ui.formatDuration
 import sk.mpage.lumen.core.ui.formatSeconds
 import sk.mpage.lumen.feature.game.R
+import kotlin.math.roundToInt
 
 @Composable
 internal fun ResultScreen(
@@ -127,12 +133,13 @@ private fun ScoreBlock(state: ResultUiState.Content) {
         verticalArrangement = Arrangement.spacedBy(Lumora.spacing.sm),
     ) {
         ProfileAvatar(avatar = state.avatar, contentDescription = null, size = Lumora.sizes.xxl)
+        val shownCorrect = countUp(state.correct)
         Text(
             text =
                 if (state.config.mode == GameMode.MARATHON) {
-                    state.correct.toString()
+                    shownCorrect.toString()
                 } else {
-                    stringResource(R.string.result_score, state.correct, state.total)
+                    stringResource(R.string.result_score, shownCorrect, state.total)
                 },
             style = MaterialTheme.typography.displayLarge,
             color = MaterialTheme.colorScheme.onBackground,
@@ -165,6 +172,22 @@ private fun ScoreBlock(state: ResultUiState.Content) {
         )
     }
 }
+
+@Composable
+private fun countUp(target: Int): Int {
+    val reduced = Lumora.motion.isReduced
+    val count = remember { Animatable(if (reduced) target.toFloat() else 0f) }
+    LaunchedEffect(target, reduced) {
+        if (reduced) {
+            count.snapTo(target.toFloat())
+        } else {
+            count.animateTo(target.toFloat(), tween(COUNT_UP_MS, easing = FastOutSlowInEasing))
+        }
+    }
+    return count.value.roundToInt()
+}
+
+private const val COUNT_UP_MS = 900
 
 @Composable
 private fun PersonalBest(state: ResultUiState.Content) {
