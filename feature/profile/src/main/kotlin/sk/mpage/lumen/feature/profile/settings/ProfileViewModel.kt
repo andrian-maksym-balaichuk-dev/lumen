@@ -53,6 +53,8 @@ internal class ProfileViewModel
                     streakReminders = prefs.streakReminders,
                     inactivityReminders = prefs.inactivityReminders,
                     reminderStatus = reminders,
+                    themeMode = prefs.themeMode,
+                    dynamicColor = prefs.dynamicColor,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileUiState.Loading)
 
@@ -80,6 +82,14 @@ internal class ProfileViewModel
 
                 ProfileAction.RunReminderCheck -> {
                     runReminderCheck()
+                }
+
+                is ProfileAction.ThemeModeChanged -> {
+                    viewModelScope.launch { settings.setThemeMode(action.mode) }
+                }
+
+                is ProfileAction.DynamicColorChanged -> {
+                    viewModelScope.launch { settings.setDynamicColor(action.enabled) }
                 }
             }
         }

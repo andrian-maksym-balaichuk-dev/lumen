@@ -42,4 +42,14 @@
     <string name="profile_reminder_not_scheduled">Zatiaľ nenaplánované</string>
     <string name="profile_reminder_posted">Pripomienka odoslaná</string>
     <string name="profile_reminder_nothing">Dnes ti nemáme čo pripomenúť</string>
+    <string name="profile_appearance">Vzhľad</string>
+    <string name="profile_theme">Téma</string>
+    <string name="profile_theme_system">Systém</string>
+    <string name="profile_theme_light">Svetlá</string>
+    <string name="profile_theme_dark">Tmavá</string>
+    <string name="profile_dynamic_color">Farby podľa tapety</string>
+    <string name="profile_dynamic_color_subtitle">Použiť farby z tvojej tapety</string>
+    <string name="profile_about">O aplikácii</string>
+    <string name="profile_attribution">Otázky: Open Trivia DB</string>
+    <string name="profile_attribution_license">Licencia CC BY-SA 4.0</string>
 </resources>

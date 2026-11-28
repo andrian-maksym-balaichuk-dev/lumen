@@ -11,8 +11,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import sk.mpage.lumen.core.domain.repository.SettingsRepository
 import sk.mpage.lumen.core.domain.repository.UserProfileRepository
 import sk.mpage.lumen.core.domain.usecase.ObserveStreakUseCase
+import sk.mpage.lumen.core.model.AppSettings
 import javax.inject.Inject
 
 internal sealed interface StartupUiState {
@@ -29,7 +31,11 @@ internal class MainActivityViewModel
     constructor(
         profiles: UserProfileRepository,
         observeStreak: ObserveStreakUseCase,
+        settings: SettingsRepository,
     ) : ViewModel() {
+        val settings: StateFlow<AppSettings?> =
+            settings.observeSettings().stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
         val uiState: StateFlow<StartupUiState> =
             flow {
                 val onboarded = profiles.observeProfile().first().onboarded

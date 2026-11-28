@@ -34,12 +34,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import sk.mpage.lumen.core.designsystem.component.GlassSurface
 import sk.mpage.lumen.core.designsystem.component.LocalHazeState
 import sk.mpage.lumen.core.designsystem.component.LumoraDockClearance
 import sk.mpage.lumen.core.designsystem.component.LumoraLargeTopBar
+import sk.mpage.lumen.core.designsystem.component.LumoraSegmented
 import sk.mpage.lumen.core.designsystem.icon.LumoraIcons
 import sk.mpage.lumen.core.designsystem.layout.LumoraFlex
 import sk.mpage.lumen.core.designsystem.modifier.hazeContent
@@ -49,6 +51,7 @@ import sk.mpage.lumen.core.designsystem.theme.Lumora
 import sk.mpage.lumen.core.model.Avatar
 import sk.mpage.lumen.core.model.ManualCheck
 import sk.mpage.lumen.core.model.ReminderStatus
+import sk.mpage.lumen.core.model.ThemeMode
 import sk.mpage.lumen.core.ui.ProfileAvatar
 import sk.mpage.lumen.core.ui.rememberNotificationPermissionState
 import sk.mpage.lumen.feature.profile.R
@@ -83,7 +86,13 @@ internal fun ProfileScreen(
 
                 is ProfileUiState.Content -> {
                     LumoraFlex(
-                        items = listOf({ IdentityCard(state, onAction) }, { NotificationsCard(state, onAction) }),
+                        items =
+                            listOf(
+                                { IdentityCard(state, onAction) },
+                                { AppearanceCard(state, onAction) },
+                                { NotificationsCard(state, onAction) },
+                                { AboutCard() },
+                            ),
                         modifier =
                             Modifier
                                 .fillMaxSize()
@@ -158,6 +167,58 @@ private fun IdentityCard(
         }
     }
 }
+
+@Composable
+private fun AppearanceCard(
+    state: ProfileUiState.Content,
+    onAction: (ProfileAction) -> Unit,
+) {
+    SettingsCard(title = stringResource(R.string.profile_appearance)) {
+        Column(
+            modifier = Modifier.padding(horizontal = Lumora.spacing.lg, vertical = Lumora.spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(Lumora.spacing.sm),
+        ) {
+            Text(
+                text = stringResource(R.string.profile_theme),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            LumoraSegmented(
+                options = ThemeMode.entries,
+                selected = state.themeMode,
+                onSelect = { onAction(ProfileAction.ThemeModeChanged(it)) },
+                label = {
+                    when (it) {
+                        ThemeMode.SYSTEM -> stringResource(R.string.profile_theme_system)
+                        ThemeMode.LIGHT -> stringResource(R.string.profile_theme_light)
+                        ThemeMode.DARK -> stringResource(R.string.profile_theme_dark)
+                    }
+                },
+            )
+        }
+        SwitchItem(
+            title = stringResource(R.string.profile_dynamic_color),
+            subtitle = stringResource(R.string.profile_dynamic_color_subtitle),
+            checked = state.dynamicColor,
+            onCheckedChange = { onAction(ProfileAction.DynamicColorChanged(it)) },
+        )
+    }
+}
+
+@Composable
+private fun AboutCard() {
+    val uriHandler = LocalUriHandler.current
+    SettingsCard(title = stringResource(R.string.profile_about)) {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.profile_attribution)) },
+            supportingContent = { Text(stringResource(R.string.profile_attribution_license)) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier = Modifier.clickable { uriHandler.openUri(OPEN_TRIVIA_DB_URL) },
+        )
+    }
+}
+
+private const val OPEN_TRIVIA_DB_URL = "https://opentdb.com"
 
 @Composable
 private fun NotificationsCard(

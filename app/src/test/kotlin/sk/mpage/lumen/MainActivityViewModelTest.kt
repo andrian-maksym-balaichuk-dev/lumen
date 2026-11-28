@@ -10,6 +10,7 @@ import sk.mpage.lumen.core.model.Avatar
 import sk.mpage.lumen.core.model.UserProfile
 import sk.mpage.lumen.core.testing.MainDispatcherRule
 import sk.mpage.lumen.core.testing.repository.FakeQuizHistoryRepository
+import sk.mpage.lumen.core.testing.repository.FakeSettingsRepository
 import sk.mpage.lumen.core.testing.repository.FakeUserProfileRepository
 import sk.mpage.lumen.core.testing.time.FakeTodayProvider
 import java.time.LocalDate
@@ -23,7 +24,7 @@ class MainActivityViewModelTest {
 
     @Test
     fun `stays loading until the profile is read`() {
-        val viewModel = MainActivityViewModel(FakeUserProfileRepository(), streak())
+        val viewModel = MainActivityViewModel(FakeUserProfileRepository(), streak(), FakeSettingsRepository())
 
         assertEquals(StartupUiState.Loading, viewModel.uiState.value)
     }
@@ -31,7 +32,7 @@ class MainActivityViewModelTest {
     @Test
     fun `a player who never finished onboarding needs onboarding`() =
         runTest(mainDispatcherRule.dispatcher) {
-            val viewModel = MainActivityViewModel(FakeUserProfileRepository(), streak())
+            val viewModel = MainActivityViewModel(FakeUserProfileRepository(), streak(), FakeSettingsRepository())
 
             testScheduler.runCurrent()
 
@@ -42,7 +43,7 @@ class MainActivityViewModelTest {
     fun `an onboarded player starts on play and later profile changes do not move the start`() =
         runTest(mainDispatcherRule.dispatcher) {
             val profiles = FakeUserProfileRepository(UserProfile("Ada", Avatar.Preset("fox"), onboarded = true))
-            val viewModel = MainActivityViewModel(profiles, streak())
+            val viewModel = MainActivityViewModel(profiles, streak(), FakeSettingsRepository())
             testScheduler.runCurrent()
 
             profiles.emit(UserProfile("Ada", Avatar.None, onboarded = false))
@@ -55,7 +56,7 @@ class MainActivityViewModelTest {
     fun `a streak that ended yesterday puts the awards badge up`() =
         runTest(mainDispatcherRule.dispatcher) {
             history.emitQualifyingDays(listOf(TODAY.minusDays(1)))
-            val viewModel = MainActivityViewModel(FakeUserProfileRepository(), streak())
+            val viewModel = MainActivityViewModel(FakeUserProfileRepository(), streak(), FakeSettingsRepository())
             backgroundScope.launch { viewModel.streakAtRisk.collect() }
             testScheduler.runCurrent()
 
@@ -64,7 +65,7 @@ class MainActivityViewModelTest {
 
     @Test
     fun `a notification link opens the session once`() {
-        val viewModel = MainActivityViewModel(FakeUserProfileRepository(), streak())
+        val viewModel = MainActivityViewModel(FakeUserProfileRepository(), streak(), FakeSettingsRepository())
 
         viewModel.onSessionLink(42)
         assertEquals(42L, viewModel.sessionToOpen.value)

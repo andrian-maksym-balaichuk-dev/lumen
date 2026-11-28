@@ -41,4 +41,14 @@
     <string name="profile_reminder_not_scheduled">Not scheduled yet</string>
     <string name="profile_reminder_posted">Reminder sent</string>
     <string name="profile_reminder_nothing">Nothing to remind you about today</string>
+    <string name="profile_appearance">Appearance</string>
+    <string name="profile_theme">Theme</string>
+    <string name="profile_theme_system">System</string>
+    <string name="profile_theme_light">Light</string>
+    <string name="profile_theme_dark">Dark</string>
+    <string name="profile_dynamic_color">Match wallpaper colors</string>
+    <string name="profile_dynamic_color_subtitle">Use colors from your wallpaper</string>
+    <string name="profile_about">About</string>
+    <string name="profile_attribution">Questions: Open Trivia DB</string>
+    <string name="profile_attribution_license">Licensed under CC BY-SA 4.0</string>
 </resources>

@@ -2,6 +2,7 @@ package sk.mpage.lumen.feature.profile.settings
 
 import sk.mpage.lumen.core.model.Avatar
 import sk.mpage.lumen.core.model.ReminderStatus
+import sk.mpage.lumen.core.model.ThemeMode
 import sk.mpage.lumen.core.ui.UiText
 
 internal sealed interface ProfileUiState {
@@ -14,6 +15,8 @@ internal sealed interface ProfileUiState {
         val streakReminders: Boolean = true,
         val inactivityReminders: Boolean = true,
         val reminderStatus: ReminderStatus = ReminderStatus(),
+        val themeMode: ThemeMode = ThemeMode.SYSTEM,
+        val dynamicColor: Boolean = false,
     ) : ProfileUiState
 }
 
@@ -39,6 +42,14 @@ internal sealed interface ProfileAction {
     ) : ProfileAction
 
     data object RunReminderCheck : ProfileAction
+
+    data class ThemeModeChanged(
+        val mode: ThemeMode,
+    ) : ProfileAction
+
+    data class DynamicColorChanged(
+        val enabled: Boolean,
+    ) : ProfileAction
 }
 
 internal sealed interface ProfileEffect {

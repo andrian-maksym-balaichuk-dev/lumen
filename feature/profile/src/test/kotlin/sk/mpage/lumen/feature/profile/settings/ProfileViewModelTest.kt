@@ -7,6 +7,7 @@ import sk.mpage.lumen.core.common.result.DataError
 import sk.mpage.lumen.core.model.Avatar
 import sk.mpage.lumen.core.model.ManualCheck
 import sk.mpage.lumen.core.model.ReminderStatus
+import sk.mpage.lumen.core.model.ThemeMode
 import sk.mpage.lumen.core.model.UserProfile
 import sk.mpage.lumen.core.testing.MainDispatcherRule
 import sk.mpage.lumen.core.testing.port.FakeReminderCheck
@@ -61,6 +62,21 @@ class ProfileViewModelTest {
                 skipItems(1)
                 assertEquals(ManualCheck.RUNNING, (awaitItem() as ProfileUiState.Content).reminderStatus.manualCheck)
             }
+        }
+
+    @Test
+    fun `theme and wallpaper colors are saved`() =
+        runTest {
+            viewModel.uiState.test {
+                skipItems(2)
+
+                viewModel.onAction(ProfileAction.ThemeModeChanged(ThemeMode.DARK))
+                assertEquals(ThemeMode.DARK, (awaitItem() as ProfileUiState.Content).themeMode)
+
+                viewModel.onAction(ProfileAction.DynamicColorChanged(true))
+                assertEquals(true, (awaitItem() as ProfileUiState.Content).dynamicColor)
+            }
+            assertEquals(ThemeMode.DARK, settings.current.themeMode)
         }
 
     @Test
