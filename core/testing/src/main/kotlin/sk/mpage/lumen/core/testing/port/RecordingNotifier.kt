@@ -16,6 +16,13 @@ public class RecordingNotifier(
 
     public val recordSessions: List<Long> get() = shownRecords
 
+    public var streakReminderCancels: Int = 0
+        private set
+
+    override fun cancelStreakReminder() {
+        streakReminderCancels++
+    }
+
     override fun showMarathonRecord(
         sessionId: Long,
         correct: Int,

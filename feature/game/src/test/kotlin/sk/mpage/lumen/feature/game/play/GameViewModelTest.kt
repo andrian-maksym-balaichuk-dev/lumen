@@ -37,7 +37,7 @@ class GameViewModelTest {
         GameViewModel(
             config = TestData.classicConfig,
             questions = FakeQuestionRepository(feed),
-            saveResult = SaveQuizResultUseCase(history, RecordingNotifier()),
+            saveResult = SaveQuizResultUseCase(history, RecordingNotifier(), RecordingNotifier()),
             monotonicClock = TestMonotonicClock(testScheduler),
             clock = Clock.fixed(Instant.parse("2026-11-26T12:00:00Z"), ZoneOffset.UTC),
         ).also { runCurrent() }
@@ -216,7 +216,7 @@ class GameViewModelTest {
                 GameViewModel(
                     config = TestData.classicConfig.copy(mode = GameMode.MARATHON),
                     questions = FakeQuestionRepository(marathonFeed),
-                    saveResult = SaveQuizResultUseCase(history, RecordingNotifier()),
+                    saveResult = SaveQuizResultUseCase(history, RecordingNotifier(), RecordingNotifier()),
                     monotonicClock = TestMonotonicClock(testScheduler),
                     clock = Clock.fixed(Instant.parse("2026-11-26T12:00:00Z"), ZoneOffset.UTC),
                 )
@@ -246,7 +246,7 @@ class GameViewModelTest {
                 GameViewModel(
                     config = TestData.classicConfig.copy(mode = GameMode.MARATHON),
                     questions = FakeQuestionRepository(marathonFeed),
-                    saveResult = SaveQuizResultUseCase(history, RecordingNotifier()),
+                    saveResult = SaveQuizResultUseCase(history, RecordingNotifier(), RecordingNotifier()),
                     monotonicClock = TestMonotonicClock(testScheduler),
                     clock = Clock.fixed(Instant.parse("2026-11-26T12:00:00Z"), ZoneOffset.UTC),
                 )

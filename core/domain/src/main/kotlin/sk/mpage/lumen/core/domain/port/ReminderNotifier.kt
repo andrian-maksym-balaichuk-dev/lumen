@@ -9,4 +9,6 @@ public interface ReminderNotifier {
         decision: ReminderDecision,
         playerName: String,
     ): Boolean
+
+    public fun cancelStreakReminder()
 }

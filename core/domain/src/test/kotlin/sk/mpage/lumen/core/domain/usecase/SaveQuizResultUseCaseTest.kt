@@ -5,6 +5,7 @@ import kotlinx.coroutines.test.runTest
 import sk.mpage.lumen.core.common.result.AppResult
 import sk.mpage.lumen.core.common.result.DataError
 import sk.mpage.lumen.core.domain.port.AchievementNotifier
+import sk.mpage.lumen.core.domain.port.ReminderNotifier
 import sk.mpage.lumen.core.domain.repository.QuizHistoryRepository
 import sk.mpage.lumen.core.domain.repository.SaveOutcome
 import sk.mpage.lumen.core.model.Category
@@ -19,6 +20,7 @@ import sk.mpage.lumen.core.model.QuestionType
 import sk.mpage.lumen.core.model.QuizConfig
 import sk.mpage.lumen.core.model.QuizSession
 import sk.mpage.lumen.core.model.QuizSessionDetail
+import sk.mpage.lumen.core.model.ReminderDecision
 import java.time.Instant
 import java.time.LocalDate
 import kotlin.test.Test
@@ -38,10 +40,39 @@ class SaveQuizResultUseCaseTest {
             }
         }
 
+    private var cancels = 0
+
+    private val reminders =
+        object : ReminderNotifier {
+            override fun areNotificationsAllowed() = true
+
+            override fun showReminder(
+                decision: ReminderDecision,
+                playerName: String,
+            ) = true
+
+            override fun cancelStreakReminder() {
+                cancels++
+            }
+        }
+
+    @Test
+    fun `a qualifying game clears the streak reminder`() =
+        runTest {
+            val useCase =
+                SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(1, null, false))), records, reminders)
+
+            useCase(GAME.copy(attempts = attempts(8) + attempt(8, isCorrect = false) + attempt(9, isCorrect = false)))
+            assertEquals(1, cancels)
+
+            useCase(GAME.copy(attempts = attempts(7) + List(3) { attempt(7 + it, isCorrect = false) }))
+            assertEquals(1, cancels)
+        }
+
     @Test
     fun `a beaten marathon record is notified`() =
         runTest {
-            SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(7, 17, false))), records)(
+            SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(7, 17, false))), records, reminders)(
                 marathon(correct = 23),
             )
 
@@ -51,10 +82,10 @@ class SaveQuizResultUseCaseTest {
     @Test
     fun `a first record or an equalled best is not notified`() =
         runTest {
-            SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(1, null, false))), records)(
+            SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(1, null, false))), records, reminders)(
                 marathon(correct = 3),
             )
-            SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(2, 23, false))), records)(
+            SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(2, 23, false))), records, reminders)(
                 marathon(correct = 23),
             )
 
@@ -64,7 +95,8 @@ class SaveQuizResultUseCaseTest {
     @Test
     fun `maps the outcome to the session id`() =
         runTest {
-            val useCase = SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(42, null, false))), records)
+            val useCase =
+                SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(42, null, false))), records, reminders)
 
             assertEquals(AppResult.Success(SaveResult(42, isNewBest = false, previousBest = null)), useCase(GAME))
         }
@@ -72,7 +104,8 @@ class SaveQuizResultUseCaseTest {
     @Test
     fun `a marathon above the previous best is a new best`() =
         runTest {
-            val useCase = SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(7, 17, false))), records)
+            val useCase =
+                SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(7, 17, false))), records, reminders)
 
             assertEquals(
                 AppResult.Success(SaveResult(7, isNewBest = true, previousBest = 17)),
@@ -83,7 +116,8 @@ class SaveQuizResultUseCaseTest {
     @Test
     fun `equalling the previous best is not a new best`() =
         runTest {
-            val useCase = SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(7, 23, false))), records)
+            val useCase =
+                SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(7, 23, false))), records, reminders)
 
             assertEquals(false, (useCase(marathon(correct = 23)) as AppResult.Success).value.isNewBest)
         }
@@ -91,7 +125,8 @@ class SaveQuizResultUseCaseTest {
     @Test
     fun `the first marathon with a correct answer is the first record`() =
         runTest {
-            val useCase = SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(1, null, false))), records)
+            val useCase =
+                SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(1, null, false))), records, reminders)
 
             assertEquals(
                 AppResult.Success(SaveResult(1, isNewBest = true, previousBest = null)),
@@ -102,7 +137,8 @@ class SaveQuizResultUseCaseTest {
     @Test
     fun `a classic game is never a personal best`() =
         runTest {
-            val useCase = SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(1, null, false))), records)
+            val useCase =
+                SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(1, null, false))), records, reminders)
 
             assertEquals(false, (useCase(GAME.copy(attempts = attempts(10))) as AppResult.Success).value.isNewBest)
         }
@@ -110,7 +146,8 @@ class SaveQuizResultUseCaseTest {
     @Test
     fun `saving the same game again does not celebrate twice`() =
         runTest {
-            val useCase = SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(7, null, true))), records)
+            val useCase =
+                SaveQuizResultUseCase(repository(AppResult.Success(SaveOutcome(7, null, true))), records, reminders)
 
             assertEquals(false, (useCase(marathon(correct = 23)) as AppResult.Success).value.isNewBest)
         }
@@ -147,7 +184,7 @@ class SaveQuizResultUseCaseTest {
     @Test
     fun `passes a storage failure through`() =
         runTest {
-            val useCase = SaveQuizResultUseCase(repository(AppResult.Failure(DataError.Storage)), records)
+            val useCase = SaveQuizResultUseCase(repository(AppResult.Failure(DataError.Storage)), records, reminders)
 
             assertEquals(AppResult.Failure(DataError.Storage), useCase(GAME))
         }

@@ -67,6 +67,10 @@ internal class SystemTrayNotifier
             return post(channel, id, title, text)
         }
 
+        override fun cancelStreakReminder() {
+            manager.cancel(STREAK_ID)
+        }
+
         override fun showMarathonRecord(
             sessionId: Long,
             correct: Int,

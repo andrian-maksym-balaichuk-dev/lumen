@@ -4,6 +4,7 @@ import sk.mpage.lumen.core.common.result.AppResult
 import sk.mpage.lumen.core.common.result.map
 import sk.mpage.lumen.core.domain.game.GameRules
 import sk.mpage.lumen.core.domain.port.AchievementNotifier
+import sk.mpage.lumen.core.domain.port.ReminderNotifier
 import sk.mpage.lumen.core.domain.repository.QuizHistoryRepository
 import sk.mpage.lumen.core.model.FinishedGame
 import javax.inject.Inject
@@ -13,6 +14,7 @@ public class SaveQuizResultUseCase
     constructor(
         private val history: QuizHistoryRepository,
         private val achievements: AchievementNotifier,
+        private val reminders: ReminderNotifier,
     ) {
         public suspend operator fun invoke(game: FinishedGame): AppResult<SaveResult> =
             history.save(game).map { outcome ->
@@ -20,6 +22,7 @@ public class SaveQuizResultUseCase
                 val isNewBest =
                     !outcome.alreadySaved &&
                         GameRules.isNewMarathonBest(game.config.mode, game.correctCount, previousBest)
+                if (game.scorePercent >= GameRules.QUALIFYING_PERCENT) reminders.cancelStreakReminder()
                 if (isNewBest && previousBest != null) {
                     achievements.showMarathonRecord(outcome.sessionId, game.correctCount, previousBest)
                 }
