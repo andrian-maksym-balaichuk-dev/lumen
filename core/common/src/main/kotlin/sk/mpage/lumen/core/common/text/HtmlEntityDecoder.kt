@@ -36,11 +36,13 @@ public class HtmlEntityDecoder internal constructor(
 }
 
 internal object HtmlNamedEntities {
+    private const val RESOURCE = "/sk/mpage/lumen/core/common/text/html-entities.tsv"
+
     val table: Map<String, String> by lazy { load() }
 
     private fun load(): Map<String, String> {
         val stream =
-            checkNotNull(HtmlNamedEntities::class.java.getResourceAsStream("html-entities.tsv")) {
+            checkNotNull(HtmlNamedEntities::class.java.getResourceAsStream(RESOURCE)) {
                 "html-entities.tsv is missing from the classpath"
             }
         return stream.bufferedReader().useLines { lines ->
