@@ -24,7 +24,7 @@
     <string name="result_close">Back to Play</string>
     <string name="result_not_found">This game could not be found.</string>
     <string name="result_score">%1$d / %2$d</string>
-    <string name="result_score_description">Score %1$d of %2$d, %1$d correct, %3$d wrong, %4$d timed out, %5$d percent, total time %6$s</string>
+    <string name="result_score_description">Score %1$d of %2$d, %1$d correct, %3$d wrong, %4$d timed out, %5$d %%, total time %6$s</string>
     <string name="result_title_great">Great run, %1$s!</string>
     <string name="result_title_done">Game over, %1$s</string>
     <string name="result_correct">Correct</string>
