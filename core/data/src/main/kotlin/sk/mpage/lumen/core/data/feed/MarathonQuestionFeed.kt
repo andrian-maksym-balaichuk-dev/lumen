@@ -48,9 +48,7 @@ internal class MarathonQuestionFeed(
                     startRefillLocked()
                 }
             when (val outcome = pending.await()) {
-                Refill.Added -> {
-                    Unit
-                }
+                Refill.Added -> {}
 
                 Refill.Exhausted -> {
                     mutex.withLock { if (buffer.isEmpty()) return FeedResult.Exhausted }

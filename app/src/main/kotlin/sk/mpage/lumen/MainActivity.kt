@@ -58,9 +58,7 @@ class MainActivity : ComponentActivity() {
                 reduceMotion = settings?.reduceMotion ?: rememberSystemReduceMotion(),
             ) {
                 when (startup) {
-                    StartupUiState.Loading -> {
-                        Unit
-                    }
+                    StartupUiState.Loading -> {}
 
                     StartupUiState.NeedsOnboarding -> {
                         LumenRoot(
