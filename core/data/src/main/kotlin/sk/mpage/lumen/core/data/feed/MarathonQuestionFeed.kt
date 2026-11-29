@@ -12,11 +12,13 @@ import kotlinx.coroutines.sync.withLock
 import sk.mpage.lumen.core.common.result.AppResult
 import sk.mpage.lumen.core.common.result.DataError
 import sk.mpage.lumen.core.domain.game.FeedResult
+import sk.mpage.lumen.core.domain.game.FeedSnapshot
 import sk.mpage.lumen.core.domain.game.QuestionFeed
 import sk.mpage.lumen.core.model.Question
 
 internal class MarathonQuestionFeed(
     scope: CoroutineScope,
+    restore: FeedSnapshot? = null,
     private val fetch: suspend (amount: Int) -> AppResult<List<Question>>,
 ) : QuestionFeed {
     private val job = SupervisorJob(scope.coroutineContext[Job])
@@ -25,6 +27,14 @@ internal class MarathonQuestionFeed(
     private val buffer = ArrayDeque<Question>()
     private val seen = mutableSetOf<String>()
     private var refill: Deferred<Refill>? = null
+
+    init {
+        if (restore != null) {
+            buffer.addAll(restore.buffered)
+            seen.addAll(restore.seenIds)
+            seen.addAll(restore.buffered.map { it.id })
+        }
+    }
 
     override suspend fun next(): FeedResult {
         while (true) {
@@ -52,6 +62,9 @@ internal class MarathonQuestionFeed(
             }
         }
     }
+
+    override suspend fun snapshot(): FeedSnapshot =
+        mutex.withLock { FeedSnapshot(buffered = buffer.toList(), seenIds = seen.toList()) }
 
     override fun close() {
         job.cancel()

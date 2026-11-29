@@ -12,6 +12,7 @@ import sk.mpage.lumen.core.data.feed.ClassicQuestionFeed
 import sk.mpage.lumen.core.data.feed.MarathonQuestionFeed
 import sk.mpage.lumen.core.data.mapper.toQuestion
 import sk.mpage.lumen.core.data.token.OpenTdbSessionTokenManager
+import sk.mpage.lumen.core.domain.game.FeedSnapshot
 import sk.mpage.lumen.core.domain.game.QuestionFeed
 import sk.mpage.lumen.core.domain.repository.QuestionRepository
 import sk.mpage.lumen.core.model.Difficulty
@@ -35,10 +36,11 @@ internal class OpenTdbQuestionRepository
         override fun feed(
             config: QuizConfig,
             scope: CoroutineScope,
+            restore: FeedSnapshot?,
         ): QuestionFeed =
             when (config.mode) {
-                GameMode.CLASSIC -> ClassicQuestionFeed { amount -> fetch(config, amount) }
-                GameMode.MARATHON -> MarathonQuestionFeed(scope) { amount -> fetch(config, amount) }
+                GameMode.CLASSIC -> ClassicQuestionFeed(restore) { amount -> fetch(config, amount) }
+                GameMode.MARATHON -> MarathonQuestionFeed(scope, restore) { amount -> fetch(config, amount) }
             }
 
         private suspend fun fetch(

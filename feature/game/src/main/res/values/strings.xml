@@ -62,4 +62,7 @@
     <string name="result_first_record">First record!</string>
     <string name="result_new_best">New personal best: %1$d (previous %2$d)</string>
     <string name="result_personal_best">Personal best: %1$d</string>
+    <string name="game_recovery_failed">This game can\'t be continued</string>
+    <string name="game_recovery_failed_body">The saved progress could not be read, for example after a restart. Nothing was added to your history.</string>
+    <string name="game_recovery_discard">Discard and go back</string>
 </resources>

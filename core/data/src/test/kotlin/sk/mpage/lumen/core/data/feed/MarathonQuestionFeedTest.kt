@@ -11,6 +11,7 @@ import org.robolectric.RobolectricTestRunner
 import sk.mpage.lumen.core.common.result.AppResult
 import sk.mpage.lumen.core.common.result.DataError
 import sk.mpage.lumen.core.domain.game.FeedResult
+import sk.mpage.lumen.core.domain.game.FeedSnapshot
 import sk.mpage.lumen.core.model.Difficulty
 import sk.mpage.lumen.core.model.Question
 import sk.mpage.lumen.core.model.QuestionType
@@ -148,6 +149,33 @@ class MarathonQuestionFeedTest {
             runCurrent()
 
             assertTrue(pending.isCancelled || pending.isCompleted)
+        }
+
+    @Test
+    fun `a restored feed serves its buffer first and never repeats a seen question`() =
+        runTest {
+            val saved = (batch(1..20) as AppResult.Success).value
+            val feed =
+                MarathonQuestionFeed(backgroundScope, FeedSnapshot(saved.drop(5), saved.map { it.id })) { amount ->
+                    requests += amount
+                    batch(1..60)
+                }
+
+            assertEquals((6..20).map { "q$it" }, feed.take(15).map { it.id })
+            assertEquals((21..30).map { "q$it" }, feed.take(10).map { it.id })
+        }
+
+    @Test
+    fun `a snapshot keeps the buffer and every seen id`() =
+        runTest {
+            responses += batch(1..50)
+            val feed = feed()
+            feed.take(3)
+
+            val snapshot = feed.snapshot()
+
+            assertEquals(47, snapshot.buffered.size)
+            assertEquals(50, snapshot.seenIds.size)
         }
 
     private fun batch(ids: IntRange): AppResult<List<Question>> =

@@ -37,6 +37,8 @@ internal sealed interface GameUiState {
     data class SaveFailed(
         val error: DataError,
     ) : GameUiState
+
+    data object RecoveryFailed : GameUiState
 }
 
 internal data class OptionUi(
@@ -75,4 +77,6 @@ internal sealed interface GameAction {
     data object RetryTapped : GameAction
 
     data object QuitConfirmed : GameAction
+
+    data object RecoveryDiscarded : GameAction
 }

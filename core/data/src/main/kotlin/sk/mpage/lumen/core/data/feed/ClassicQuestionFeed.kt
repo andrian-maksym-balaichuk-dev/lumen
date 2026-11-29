@@ -5,16 +5,18 @@ import kotlinx.coroutines.sync.withLock
 import sk.mpage.lumen.core.common.result.AppResult
 import sk.mpage.lumen.core.common.result.DataError
 import sk.mpage.lumen.core.domain.game.FeedResult
+import sk.mpage.lumen.core.domain.game.FeedSnapshot
 import sk.mpage.lumen.core.domain.game.GameRules
 import sk.mpage.lumen.core.domain.game.QuestionFeed
 import sk.mpage.lumen.core.model.Question
 
 internal class ClassicQuestionFeed(
+    restore: FeedSnapshot?,
     private val fetch: suspend (amount: Int) -> AppResult<List<Question>>,
 ) : QuestionFeed {
     private val mutex = Mutex()
-    private var questions: List<Question>? = null
-    private var served = 0
+    private var questions: List<Question>? = restore?.buffered?.takeIf { it.isNotEmpty() }
+    private var served = restore?.seenIds?.size ?: 0
 
     override suspend fun next(): FeedResult =
         mutex.withLock {
@@ -26,6 +28,12 @@ internal class ClassicQuestionFeed(
             val question = loaded.getOrNull(served) ?: return@withLock FeedResult.Failed(DataError.NoResults)
             served++
             FeedResult.Next(question)
+        }
+
+    override suspend fun snapshot(): FeedSnapshot =
+        mutex.withLock {
+            val loaded = questions.orEmpty()
+            FeedSnapshot(buffered = loaded, seenIds = loaded.take(served).map { it.id })
         }
 
     override fun close() {

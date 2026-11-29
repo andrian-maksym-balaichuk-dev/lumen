@@ -1,6 +1,9 @@
 package sk.mpage.lumen.feature.game.play
 
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import app.cash.turbine.test
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -15,6 +18,7 @@ import sk.mpage.lumen.core.testing.TestMonotonicClock
 import sk.mpage.lumen.core.testing.data.TestData
 import sk.mpage.lumen.core.testing.feed.FakeQuestionFeed
 import sk.mpage.lumen.core.testing.port.RecordingNotifier
+import sk.mpage.lumen.core.testing.repository.FakeActiveGameRepository
 import sk.mpage.lumen.core.testing.repository.FakeQuestionRepository
 import sk.mpage.lumen.core.testing.repository.FakeQuizHistoryRepository
 import java.time.Clock
@@ -32,12 +36,16 @@ class GameViewModelTest {
 
     private val feed = FakeQuestionFeed(TestData.questions(10))
     private val history = FakeQuizHistoryRepository()
+    private val activeGames = FakeActiveGameRepository()
+    private var handle = SavedStateHandle()
 
-    private fun TestScope.viewModel(): GameViewModel =
+    private fun TestScope.viewModel(questions: FakeQuestionRepository = FakeQuestionRepository(feed)): GameViewModel =
         GameViewModel(
             config = TestData.classicConfig,
-            questions = FakeQuestionRepository(feed),
+            questions = questions,
             saveResult = SaveQuizResultUseCase(history, RecordingNotifier(), RecordingNotifier()),
+            activeGames = activeGames,
+            savedStateHandle = handle,
             monotonicClock = TestMonotonicClock(testScheduler),
             clock = Clock.fixed(Instant.parse("2026-11-26T12:00:00Z"), ZoneOffset.UTC),
         ).also { runCurrent() }
@@ -84,6 +92,88 @@ class GameViewModelTest {
             assertEquals(Feedback.TimedOut("Right 1"), viewModel.playing().feedback)
             assertEquals(0, viewModel.remainingMs.value)
         }
+
+    @Test
+    fun `a game killed mid-question resumes the same question and deadline`() =
+        runTest {
+            val first = viewModel()
+            show(first)
+            advanceTimeBy(5_000)
+            runCurrent()
+            val before = first.playing()
+            kill(first)
+
+            val restoredRepository = FakeQuestionRepository(FakeQuestionFeed(emptyList()))
+            val restored = viewModel(restoredRepository)
+
+            assertEquals(before.text, restored.playing().text)
+            assertEquals(before.options, restored.playing().options)
+            assertEquals(before.presentationId, restored.playing().presentationId)
+            assertEquals(10_000, restored.remainingMs.value)
+            assertEquals(9, restoredRepository.restored?.buffered?.size)
+        }
+
+    @Test
+    fun `a deadline that passed while the app was dead times out on restore`() =
+        runTest {
+            val first = viewModel()
+            show(first)
+            kill(first)
+            advanceTimeBy(20_000)
+
+            val restored = viewModel(FakeQuestionRepository(FakeQuestionFeed(emptyList())))
+
+            assertEquals(Feedback.TimedOut("Right 1"), restored.playing().feedback)
+        }
+
+    @Test
+    fun `a game killed while saving is saved exactly once`() =
+        runTest {
+            val first = viewModel()
+            repeat(10) { index ->
+                show(first)
+                first.onAction(GameAction.OptionTapped("Right ${index + 1}", first.playing().presentationId))
+                runCurrent()
+                if (index < 9) {
+                    advanceTimeBy(1_201)
+                    runCurrent()
+                }
+            }
+            history.failNext(DataError.Storage)
+            advanceTimeBy(1_201)
+            runCurrent()
+            assertIs<GameUiState.SaveFailed>(first.uiState.value)
+            kill(first)
+
+            val restored = viewModel()
+            restored.onAction(GameAction.RetryTapped)
+            runCurrent()
+
+            assertEquals(1, history.saved.size)
+            assertNull(activeGames.stored)
+        }
+
+    @Test
+    fun `an unreadable checkpoint is a visible recovery failure`() =
+        runTest {
+            handle = SavedStateHandle(mapOf("game_uuid" to "lost"))
+            activeGames.unreadable = true
+
+            val viewModel = viewModel()
+
+            assertEquals(GameUiState.RecoveryFailed, viewModel.uiState.value)
+            viewModel.effects.test {
+                viewModel.onAction(GameAction.RecoveryDiscarded)
+                runCurrent()
+                assertEquals(GameEffect.Closed, awaitItem())
+            }
+            assertTrue(history.saved.isEmpty())
+        }
+
+    private fun TestScope.kill(viewModel: GameViewModel) {
+        viewModel.viewModelScope.cancel()
+        runCurrent()
+    }
 
     @Test
     fun `the timer does not run before the question is shown`() =
@@ -217,6 +307,8 @@ class GameViewModelTest {
                     config = TestData.classicConfig.copy(mode = GameMode.MARATHON),
                     questions = FakeQuestionRepository(marathonFeed),
                     saveResult = SaveQuizResultUseCase(history, RecordingNotifier(), RecordingNotifier()),
+                    activeGames = activeGames,
+                    savedStateHandle = SavedStateHandle(),
                     monotonicClock = TestMonotonicClock(testScheduler),
                     clock = Clock.fixed(Instant.parse("2026-11-26T12:00:00Z"), ZoneOffset.UTC),
                 )
@@ -247,6 +339,8 @@ class GameViewModelTest {
                     config = TestData.classicConfig.copy(mode = GameMode.MARATHON),
                     questions = FakeQuestionRepository(marathonFeed),
                     saveResult = SaveQuizResultUseCase(history, RecordingNotifier(), RecordingNotifier()),
+                    activeGames = activeGames,
+                    savedStateHandle = SavedStateHandle(),
                     monotonicClock = TestMonotonicClock(testScheduler),
                     clock = Clock.fixed(Instant.parse("2026-11-26T12:00:00Z"), ZoneOffset.UTC),
                 )

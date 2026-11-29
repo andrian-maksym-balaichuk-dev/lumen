@@ -1,5 +1,6 @@
 package sk.mpage.lumen.feature.game.play
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -13,19 +14,23 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import sk.mpage.lumen.core.common.result.AppResult
 import sk.mpage.lumen.core.common.time.MonotonicClock
+import sk.mpage.lumen.core.domain.game.ActiveGame
+import sk.mpage.lumen.core.domain.game.ActiveGameLoad
 import sk.mpage.lumen.core.domain.game.FeedResult
 import sk.mpage.lumen.core.domain.game.GameRules
+import sk.mpage.lumen.core.domain.game.QuestionFeed
 import sk.mpage.lumen.core.domain.game.QuizAction
 import sk.mpage.lumen.core.domain.game.QuizPhase
 import sk.mpage.lumen.core.domain.game.QuizReducer
 import sk.mpage.lumen.core.domain.game.QuizState
+import sk.mpage.lumen.core.domain.repository.ActiveGameRepository
 import sk.mpage.lumen.core.domain.repository.QuestionRepository
 import sk.mpage.lumen.core.domain.usecase.SaveQuizResultUseCase
 import sk.mpage.lumen.core.model.QuizConfig
@@ -38,14 +43,23 @@ internal class GameViewModel
     @AssistedInject
     constructor(
         @Assisted config: QuizConfig,
-        questions: QuestionRepository,
+        private val questions: QuestionRepository,
         private val saveResult: SaveQuizResultUseCase,
+        private val activeGames: ActiveGameRepository,
+        private val savedStateHandle: SavedStateHandle,
         private val monotonicClock: MonotonicClock,
         private val clock: Clock,
     ) : ViewModel() {
-        private val state = MutableStateFlow(QuizState(config = config, gameUuid = UUID.randomUUID().toString()))
+        private val state =
+            MutableStateFlow(
+                QuizState(
+                    config = config,
+                    gameUuid = savedStateHandle[KEY_GAME_UUID] ?: UUID.randomUUID().toString(),
+                ),
+            )
         private val actions = Channel<QuizAction>(Channel.UNLIMITED)
-        private val feed = questions.feed(config, viewModelScope)
+        private lateinit var feed: QuestionFeed
+        private val recoveryFailed = MutableStateFlow(false)
         private var phaseJob: Job? = null
         private val visible = MutableStateFlow(true)
         private val remaining = MutableStateFlow(GameRules.QUESTION_TIME_LIMIT_MS)
@@ -57,20 +71,51 @@ internal class GameViewModel
         val effects: Flow<GameEffect> = effectChannel.receiveAsFlow()
 
         val uiState: StateFlow<GameUiState> =
-            state
-                .map(QuizStateMapper::map)
-                .stateIn(viewModelScope, SharingStarted.Eagerly, QuizStateMapper.map(state.value))
+            combine(state, recoveryFailed) { quiz, failed ->
+                if (failed) GameUiState.RecoveryFailed else QuizStateMapper.map(quiz)
+            }.stateIn(viewModelScope, SharingStarted.Eagerly, QuizStateMapper.map(state.value))
 
         init {
             viewModelScope.launch {
+                val restoring = savedStateHandle.get<String>(KEY_GAME_UUID) != null
+                savedStateHandle[KEY_GAME_UUID] = state.value.gameUuid
+                val restored = if (restoring) restore() else null
+                if (restoring && restored == null) return@launch
+                feed = questions.feed(state.value.config, viewModelScope, restored?.feed)
+                if (restored != null) state.value = restored.state else checkpoint(state.value)
                 enter(state.value)
                 for (action in actions) {
                     val before = state.value
                     val after = QuizReducer.reduce(before, action)
                     if (after == before) continue
                     state.value = after
+                    checkpoint(after)
                     if (after.phase != before.phase) enter(after)
                 }
+            }
+        }
+
+        private suspend fun restore(): ActiveGame? =
+            when (val load = activeGames.load()) {
+                is ActiveGameLoad.Found -> {
+                    if (load.game.state.gameUuid == state.value.gameUuid) {
+                        load.game
+                    } else {
+                        recoveryFailed.value = true
+                        null
+                    }
+                }
+
+                ActiveGameLoad.None, ActiveGameLoad.Unreadable -> {
+                    recoveryFailed.value = true
+                    null
+                }
+            }
+
+        private suspend fun checkpoint(quiz: QuizState) {
+            when (quiz.phase) {
+                is QuizPhase.Finished, QuizPhase.Abandoned -> activeGames.clear()
+                else -> activeGames.save(ActiveGame(quiz, feed.snapshot()))
             }
         }
 
@@ -114,6 +159,13 @@ internal class GameViewModel
 
                 GameAction.QuitConfirmed -> {
                     dispatch(QuizAction.QuitConfirmed)
+                }
+
+                GameAction.RecoveryDiscarded -> {
+                    viewModelScope.launch {
+                        activeGames.clear()
+                        effectChannel.send(GameEffect.Closed)
+                    }
                 }
             }
         }
@@ -216,11 +268,12 @@ internal class GameViewModel
         }
 
         override fun onCleared() {
-            feed.close()
+            if (::feed.isInitialized) feed.close()
         }
 
         private companion object {
             const val TICK_MS = 100L
+            const val KEY_GAME_UUID = "game_uuid"
         }
 
         @AssistedFactory

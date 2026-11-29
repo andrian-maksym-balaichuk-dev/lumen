@@ -83,6 +83,16 @@ internal fun GameScreen(
                     )
                 }
 
+                GameUiState.RecoveryFailed -> {
+                    ErrorState(
+                        title = stringResource(R.string.game_recovery_failed),
+                        message = stringResource(R.string.game_recovery_failed_body),
+                        retryLabel = stringResource(R.string.game_recovery_discard),
+                        onRetry = { onAction(GameAction.RecoveryDiscarded) },
+                        modifier = Modifier.align(Alignment.Center).padding(Lumora.spacing.gutterCompact),
+                    )
+                }
+
                 is GameUiState.SaveFailed -> {
                     ErrorState(
                         title = stringResource(R.string.game_save_failed),

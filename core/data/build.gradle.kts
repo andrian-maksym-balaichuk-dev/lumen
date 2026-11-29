@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.lumen.android.library)
     alias(libs.plugins.lumen.hilt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {

@@ -68,4 +68,7 @@
     <string name="result_first_record">Prvý rekord!</string>
     <string name="result_new_best">Nový osobný rekord: %1$d (predtým %2$d)</string>
     <string name="result_personal_best">Osobný rekord: %1$d</string>
+    <string name="game_recovery_failed">V tejto hre sa nedá pokračovať</string>
+    <string name="game_recovery_failed_body">Uložený postup sa nepodarilo načítať, napríklad po reštarte. Do histórie sa nič nepridalo.</string>
+    <string name="game_recovery_discard">Zahodiť a vrátiť sa</string>
 </resources>
