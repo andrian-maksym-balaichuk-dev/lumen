@@ -1,5 +1,10 @@
 # Design system: Lumora
 
+Lumora (lumen + aurora) is the visual language of Lumen: layered translucency, floating chrome,
+large titles and soft concentric shapes, built entirely on Material 3 components themed through
+`MaterialTheme` and Lumora tokens. Everything lives in `core:designsystem`; feature modules use
+`LumoraTheme`, `Lumora.*` tokens and the components below, never raw colors or Haze directly.
+
 ## Palette
 
 Three key colors define the theme:
@@ -7,7 +12,7 @@ Three key colors define the theme:
 | Name | Role | Hex | Swatch |
 |---|---|---|---|
 | **Iris** | primary (indigo-violet) | `#4F46E5` | ![#4F46E5](https://placehold.co/24x24/4F46E5/4F46E5.png) |
-| **Lagoon** | secondary (teal) | `#0F8B8D` | ![#0F8B8D](https://placehold.co/24x24/0F8B8D/0F8B8D.png) |
+| **Violet** | secondary | `#6D5BD0` | ![#6D5BD0](https://placehold.co/24x24/6D5BD0/6D5BD0.png) |
 | **Ember** | tertiary (warm orange, streaks) | `#C2410C` | ![#C2410C](https://placehold.co/24x24/C2410C/C2410C.png) |
 
 ### Material 3 color roles
@@ -18,10 +23,10 @@ Three key colors define the theme:
 | onPrimary | `#FFFFFF` | ![](https://placehold.co/16x16/FFFFFF/FFFFFF.png) | `#20197A` | ![](https://placehold.co/16x16/20197A/20197A.png) |
 | primaryContainer | `#E1E0FF` | ![](https://placehold.co/16x16/E1E0FF/E1E0FF.png) | `#3730A3` | ![](https://placehold.co/16x16/3730A3/3730A3.png) |
 | onPrimaryContainer | `#14105E` | ![](https://placehold.co/16x16/14105E/14105E.png) | `#E1E0FF` | ![](https://placehold.co/16x16/E1E0FF/E1E0FF.png) |
-| secondary | `#0F8B8D` | ![](https://placehold.co/16x16/0F8B8D/0F8B8D.png) | `#7FD8D5` | ![](https://placehold.co/16x16/7FD8D5/7FD8D5.png) |
-| onSecondary | `#FFFFFF` | ![](https://placehold.co/16x16/FFFFFF/FFFFFF.png) | `#003736` | ![](https://placehold.co/16x16/003736/003736.png) |
-| secondaryContainer | `#C8F2F0` | ![](https://placehold.co/16x16/C8F2F0/C8F2F0.png) | `#00504F` | ![](https://placehold.co/16x16/00504F/00504F.png) |
-| onSecondaryContainer | `#00302F` | ![](https://placehold.co/16x16/00302F/00302F.png) | `#C8F2F0` | ![](https://placehold.co/16x16/C8F2F0/C8F2F0.png) |
+| secondary | `#6D5BD0` | ![](https://placehold.co/16x16/6D5BD0/6D5BD0.png) | `#C9BFFF` | ![](https://placehold.co/16x16/C9BFFF/C9BFFF.png) |
+| onSecondary | `#FFFFFF` | ![](https://placehold.co/16x16/FFFFFF/FFFFFF.png) | `#2A1B78` | ![](https://placehold.co/16x16/2A1B78/2A1B78.png) |
+| secondaryContainer | `#E1E0FF` | ![](https://placehold.co/16x16/E1E0FF/E1E0FF.png) | `#3730A3` | ![](https://placehold.co/16x16/3730A3/3730A3.png) |
+| onSecondaryContainer | `#14105E` | ![](https://placehold.co/16x16/14105E/14105E.png) | `#E1E0FF` | ![](https://placehold.co/16x16/E1E0FF/E1E0FF.png) |
 | tertiary | `#C2410C` | ![](https://placehold.co/16x16/C2410C/C2410C.png) | `#FFB68A` | ![](https://placehold.co/16x16/FFB68A/FFB68A.png) |
 | onTertiary | `#FFFFFF` | ![](https://placehold.co/16x16/FFFFFF/FFFFFF.png) | `#532200` | ![](https://placehold.co/16x16/532200/532200.png) |
 | tertiaryContainer | `#FFE1CC` | ![](https://placehold.co/16x16/FFE1CC/FFE1CC.png) | `#7A3300` | ![](https://placehold.co/16x16/7A3300/7A3300.png) |
@@ -141,3 +146,26 @@ when the system animator scale is 0 or reduced motion is turned on.
 
 `@LumoraPreviews` renders a composable in light and dark, at several font scales and screen
 sizes.
+
+## App icon
+
+An adaptive icon: a white rounded "L" with a small sparkle (*lumen* means light) on an
+indigo-to-violet gradient with a soft glow. It adapts to every launcher shape and supports Android 13
+themed icons through its monochrome layer. The splash screen uses the same icon.
+
+## Material 3 components
+
+Every `Lumora*` component wraps or builds on the Material 3 component next to it.
+
+| Screen | Components |
+|---|---|
+| Navigation | `NavigationBar` in a floating glass pill (`LumoraDock`), `NavigationRail` on wide windows (`LumoraRail`), `Badge` |
+| All tabs | `LumoraLargeTopBar`: a large title that collapses into a centered inline title on a glass bar with rounded bottom corners, driven by `TopAppBarScrollBehavior` |
+| Onboarding | `OutlinedTextField`, selectable avatar grid, `Button`, `TextButton` |
+| Play | `SegmentedButton` (`LumoraSegmented`), `FilterChip`, `PullToRefreshBox`, `Card`, `SnackbarHost` |
+| Game | `Card` answers with radio-button semantics, `CircularProgressIndicator` timer (`TimerRing`), `LinearProgressIndicator`, `AlertDialog` (quit), `ErrorState` card with Retry and Exit |
+| Results | `Card` stat tiles, `Button`, `FilledTonalButton` |
+| History | `ModalBottomSheet` (sort and filter), `Card`, `SegmentedButton` |
+| Awards | `Card`, stat tiles, streak dots |
+| Profile | `ListItem`, `Switch`, `SegmentedButton` (theme, language), `ModalBottomSheet` (avatar), `AlertDialog` (rename) |
+

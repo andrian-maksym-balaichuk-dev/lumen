@@ -58,6 +58,7 @@ jobs:
           fi
           mkdir -p dist
           cp "$apk" "dist/Lumen-${TAG#v}.apk"
+          cp "$apk" dist/Lumen.apk
           (cd dist && sha256sum "Lumen-${TAG#v}.apk" > "Lumen-${TAG#v}.apk.sha256")
 
       - name: Publish GitHub release
