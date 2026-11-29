@@ -5,13 +5,32 @@ plugins {
     alias(libs.plugins.lumen.hilt)
 }
 
+val keystorePath = providers.gradleProperty("lumenKeystorePath")
+
 android {
     namespace = "sk.mpage.lumen"
 
+    signingConfigs {
+        if (keystorePath.isPresent) {
+            create("release") {
+                storeFile = file(keystorePath.get())
+                storePassword = providers.gradleProperty("lumenKeystorePassword").get()
+                keyAlias = providers.gradleProperty("lumenKeyAlias").get()
+                keyPassword = providers.gradleProperty("lumenKeyPassword").get()
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+
     defaultConfig {
         applicationId = "sk.mpage.lumen"
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 10
+        versionName = "1.0.0"
     }
 }
 

@@ -107,6 +107,52 @@ Gradle downloads the JDK 17 toolchain automatically.
 
 Every push to `main` runs the same check on GitHub Actions and uploads the debug APK as an artifact.
 
+### Signed release
+
+The release build is shrunk with R8 and signed with a key that never enters the repository.
+
+1. Create a keystore once and keep it outside the project (and back it up):
+   `keytool -genkeypair -v -keystore ~/keys/lumen-release.jks -alias lumen -keyalg RSA -keysize 4096 -validity 10000`
+2. Add the four properties to `~/.gradle/gradle.properties`:
+   ```properties
+   lumenKeystorePath=/Users/you/keys/lumen-release.jks
+   lumenKeystorePassword=…
+   lumenKeyAlias=lumen
+   lumenKeyPassword=…
+   ```
+3. Build and check the signature:
+   ```sh
+   ./gradlew assembleRelease
+   $ANDROID_HOME/build-tools/<version>/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
+   ```
+4. Copy the APK as `Lumen-<versionName>.apk`, install that exact file and run the smoke test before
+   attaching it to the GitHub release.
+
+Without the properties, `assembleRelease` falls back to the debug key, which is fine for local testing only.
+
+### Automatic GitHub release
+
+Pushing a tag that starts with `v` runs [`.github/workflows/release.yml`](.github/workflows/release.yml). It checks
+and tests the code, builds the signed release APK, refuses to continue if the APK is debug-signed, and publishes a
+GitHub release with `Lumen-<version>.apk` and its SHA-256 checksum. Tags with a hyphen, such as `v1.1.0-rc1`, become
+pre-releases.
+
+One-time setup: add the keystore and its passwords as repository secrets.
+
+```sh
+base64 -i ~/keys/lumen-release.jks | gh secret set LUMEN_KEYSTORE_BASE64
+gh secret set LUMEN_KEYSTORE_PASSWORD
+gh secret set LUMEN_KEY_ALIAS
+gh secret set LUMEN_KEY_PASSWORD
+```
+
+Each release: set `versionName` and `versionCode` in `app/build.gradle.kts`, commit, then tag and push.
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
 ## Documentation
 
 - [Architecture](documentation/architecture.md): layers and their responsibilities

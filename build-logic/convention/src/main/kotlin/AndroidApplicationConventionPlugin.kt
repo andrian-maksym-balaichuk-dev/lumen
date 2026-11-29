@@ -21,7 +21,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                         optimization {
                             enable = true
                         }
-                        signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
                     }
                 }
                 lint {
