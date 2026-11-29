@@ -1,8 +1,5 @@
 package sk.mpage.lumen.core.designsystem.component
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -22,6 +20,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import kotlinx.coroutines.delay
 import sk.mpage.lumen.core.designsystem.theme.Lumora
 import sk.mpage.lumen.core.designsystem.theme.LumoraTheme
 import kotlin.math.PI
@@ -30,6 +29,7 @@ import kotlin.math.max
 import kotlin.math.sin
 
 private const val DRIFT_MILLIS = 24_000
+private const val DRIFT_TICK_MILLIS = 100L
 
 @Composable
 public fun AuraBackground(modifier: Modifier = Modifier) {
@@ -38,13 +38,12 @@ public fun AuraBackground(modifier: Modifier = Modifier) {
     val dark = isSystemInDarkTheme()
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val drifting = glass.showAura && !Lumora.motion.isReduced && lifecycleState.isAtLeast(Lifecycle.State.STARTED)
-    val phase = remember { Animatable(0f) }
+    val phase = remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(drifting) {
         while (drifting) {
-            val remaining = ((1f - phase.value) * DRIFT_MILLIS).toInt()
-            phase.animateTo(1f, tween(remaining, easing = LinearEasing))
-            phase.snapTo(0f)
+            delay(DRIFT_TICK_MILLIS)
+            phase.floatValue = (phase.floatValue + DRIFT_TICK_MILLIS.toFloat() / DRIFT_MILLIS) % 1f
         }
     }
 
@@ -67,7 +66,7 @@ public fun AuraBackground(modifier: Modifier = Modifier) {
                 .clearAndSetSemantics {}
                 .drawBehind {
                     drawRect(background)
-                    val angle = phase.value * 2f * PI.toFloat()
+                    val angle = phase.floatValue * 2f * PI.toFloat()
                     blobs.forEach { drawBlob(it, angle) }
                 },
     )
