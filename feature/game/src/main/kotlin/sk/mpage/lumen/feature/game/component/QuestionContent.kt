@@ -37,6 +37,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -81,6 +83,7 @@ internal fun QuestionContent(
         withFrameNanos {}
         currentOnShown()
     }
+    FeedbackAnnouncement(state.feedback)
     val compact = LumoraWindow.isCompactHeight
     LumoraFlex(
         itemsFor = { columns ->
@@ -100,6 +103,36 @@ internal fun QuestionContent(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Lumora.spacing.gutterCompact, vertical = Lumora.spacing.lg),
+    )
+}
+
+@Composable
+private fun FeedbackAnnouncement(feedback: Feedback?) {
+    val text =
+        when (feedback) {
+            null -> {
+                ""
+            }
+
+            Feedback.Correct -> {
+                stringResource(R.string.game_feedback_correct_title)
+            }
+
+            is Feedback.Wrong -> {
+                stringResource(R.string.game_feedback_wrong_title) + ". " +
+                    stringResource(R.string.game_feedback_answer, feedback.correctAnswer)
+            }
+
+            is Feedback.TimedOut -> {
+                stringResource(R.string.game_feedback_timeout_title) + ". " +
+                    stringResource(R.string.game_feedback_answer, feedback.correctAnswer)
+            }
+        }
+    Box(
+        Modifier.size(Lumora.spacing.xxs).clearAndSetSemantics {
+            contentDescription = text
+            liveRegion = LiveRegionMode.Assertive
+        },
     )
 }
 
@@ -250,7 +283,7 @@ private fun FeedbackRow(
                 tint = tint,
                 modifier = Modifier.size(Lumora.sizes.sm),
             )
-            Column(Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = tint)
                 if (answer != null) {
                     Text(

@@ -35,7 +35,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
@@ -106,8 +109,17 @@ public fun AnswerOptionCard(
                 }.fillMaxWidth()
                 .heightIn(min = minHeight)
                 .clearAndSetSemantics {
-                    role = Role.Button
+                    role = Role.RadioButton
+                    selected = state == AnswerState.CORRECT || state == AnswerState.WRONG
                     contentDescription = description
+                    if (enabled) {
+                        onClick {
+                            onClick()
+                            true
+                        }
+                    } else {
+                        disabled()
+                    }
                     stateDescription?.let { this.stateDescription = it }
                 },
         shape = cardShape,
