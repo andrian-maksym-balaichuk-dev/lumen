@@ -104,12 +104,15 @@ internal fun GameScreen(
                 }
 
                 is GameUiState.LoadFailed -> {
+                    val canRetry = state.error != DataError.NoResults
                     ErrorState(
                         title = stringResource(R.string.game_load_failed),
                         message = state.error.toUiText().asString(),
-                        retryLabel = stringResource(R.string.game_retry),
-                        onRetry = { onAction(GameAction.RetryTapped) },
+                        retryLabel = stringResource(if (canRetry) R.string.game_retry else R.string.game_exit),
+                        onRetry = { onAction(if (canRetry) GameAction.RetryTapped else GameAction.QuitConfirmed) },
                         icon = if (state.error == DataError.NoInternet) LumoraIcons.CloudOff else LumoraIcons.Error,
+                        secondaryLabel = if (canRetry) stringResource(R.string.game_exit) else null,
+                        onSecondary = { onAction(GameAction.QuitConfirmed) },
                         modifier = Modifier.align(Alignment.Center).padding(Lumora.spacing.gutterCompact),
                     )
                 }

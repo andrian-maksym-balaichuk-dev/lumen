@@ -11,6 +11,7 @@
     <string name="game_loading">Loading questions…</string>
     <string name="game_load_failed">Couldn\'t load questions</string>
     <string name="game_retry">Retry</string>
+    <string name="game_exit">Exit</string>
     <string name="game_saving">Saving your game…</string>
     <string name="game_difficulty_easy">Easy</string>
     <string name="game_difficulty_medium">Medium</string>

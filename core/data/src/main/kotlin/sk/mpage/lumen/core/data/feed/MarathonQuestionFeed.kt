@@ -80,8 +80,13 @@ internal class MarathonQuestionFeed(
         repeat(FETCH_ATTEMPTS) {
             val questions =
                 when (val result = fetch(BATCH_SIZE)) {
-                    is AppResult.Failure -> return Refill.Error(result.error)
-                    is AppResult.Success -> result.value
+                    is AppResult.Failure -> {
+                        return if (result.error == DataError.NoResults) Refill.Exhausted else Refill.Error(result.error)
+                    }
+
+                    is AppResult.Success -> {
+                        result.value
+                    }
                 }
             val added =
                 mutex.withLock {

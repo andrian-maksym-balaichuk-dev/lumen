@@ -11,6 +11,7 @@
     <string name="game_loading">Načítavajú sa otázky…</string>
     <string name="game_load_failed">Otázky sa nepodarilo načítať</string>
     <string name="game_retry">Skúsiť znova</string>
+    <string name="game_exit">Ukončiť</string>
     <string name="game_saving">Ukladá sa hra…</string>
     <string name="game_difficulty_easy">Ľahká</string>
     <string name="game_difficulty_medium">Stredná</string>

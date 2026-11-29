@@ -112,6 +112,18 @@ class MarathonQuestionFeedTest {
         }
 
     @Test
+    fun `no results for the next batch ends the marathon instead of stalling`() =
+        runTest {
+            responses += batch(1..50)
+            responses += AppResult.Failure(DataError.NoResults)
+            val feed = feed()
+
+            feed.take(50)
+
+            assertEquals(FeedResult.Exhausted, feed.next())
+        }
+
+    @Test
     fun `a question is never asked twice in one game`() =
         runTest {
             responses += batch(1..50)

@@ -57,6 +57,7 @@ import sk.mpage.lumen.core.ui.ProfileAvatar
 import sk.mpage.lumen.core.ui.rememberNotificationPermissionState
 import sk.mpage.lumen.feature.profile.R
 import sk.mpage.lumen.feature.profile.component.AvatarPicker
+import sk.mpage.lumen.feature.profile.component.LanguageSetting
 import sk.mpage.lumen.feature.profile.component.RenameDialog
 import sk.mpage.lumen.feature.profile.component.SettingsCard
 import sk.mpage.lumen.feature.profile.component.SwitchItem
@@ -197,6 +198,7 @@ private fun AppearanceCard(
                 },
             )
         }
+        LanguageSetting()
         SwitchItem(
             title = stringResource(R.string.profile_dynamic_color),
             subtitle = stringResource(R.string.profile_dynamic_color_subtitle),

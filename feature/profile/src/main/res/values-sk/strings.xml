@@ -47,6 +47,8 @@
     <string name="profile_theme_system">Systém</string>
     <string name="profile_theme_light">Svetlá</string>
     <string name="profile_theme_dark">Tmavá</string>
+    <string name="profile_language">Jazyk</string>
+    <string name="profile_language_system">Systém</string>
     <string name="profile_dynamic_color">Farby podľa tapety</string>
     <string name="profile_dynamic_color_subtitle">Použiť farby z tvojej tapety</string>
     <string name="profile_about">O aplikácii</string>
