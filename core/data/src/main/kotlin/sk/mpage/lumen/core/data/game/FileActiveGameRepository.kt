@@ -26,7 +26,7 @@ import javax.inject.Singleton
 
 @Singleton
 internal class FileActiveGameRepository(
-    private val file: AtomicFile,
+    fileProvider: () -> AtomicFile,
     private val bootCount: () -> Int,
     private val io: CoroutineDispatcher,
 ) : ActiveGameRepository {
@@ -35,11 +35,12 @@ internal class FileActiveGameRepository(
         @ApplicationContext context: Context,
         @Dispatcher(LumenDispatcher.IO) io: CoroutineDispatcher,
     ) : this(
-        file = AtomicFile(File(context.filesDir, FILE_NAME)),
+        fileProvider = { AtomicFile(File(context.filesDir, FILE_NAME)) },
         bootCount = { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0) },
         io = io,
     )
 
+    private val file by lazy(fileProvider)
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
 

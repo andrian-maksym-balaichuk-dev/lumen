@@ -32,7 +32,7 @@ class FileActiveGameRepositoryTest {
 
     private fun TestScope.repository() =
         FileActiveGameRepository(
-            AtomicFile(File(folder.root, "active_game.json")),
+            { AtomicFile(File(folder.root, "active_game.json")) },
             { boot },
             StandardTestDispatcher(testScheduler),
         )
