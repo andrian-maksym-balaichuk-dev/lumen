@@ -17,6 +17,7 @@ captures/
 # Local config and secrets
 local.properties
 keystore.properties
+RELEASE_KEY.md
 *.jks
 *.keystore
 
