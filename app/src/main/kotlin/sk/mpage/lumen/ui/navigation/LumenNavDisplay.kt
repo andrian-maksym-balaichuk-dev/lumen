@@ -18,6 +18,7 @@ import sk.mpage.lumen.feature.lobby.navigation.LobbyKey
 import sk.mpage.lumen.feature.lobby.navigation.lobbyEntries
 import sk.mpage.lumen.feature.profile.navigation.profileEntries
 import sk.mpage.lumen.ui.TopLevelDestination
+import java.util.UUID
 
 @Composable
 internal fun LumenNavDisplay(
@@ -39,12 +40,12 @@ internal fun LumenNavDisplay(
                 profileEntries(onOnboardingDone = { navigator.resetTo(LobbyKey) })
                 lobbyEntries(
                     onOpenProfile = { navigator.selectTab(TopLevelDestination.PROFILE) },
-                    onStartGame = { config -> navigator.push(GameKey(config)) },
+                    onStartGame = { config -> navigator.push(GameKey(config, UUID.randomUUID().toString())) },
                 )
                 gameEntries(
                     onClose = navigator::back,
                     onShowResults = { sessionId -> navigator.replaceTop(ResultKey(sessionId)) },
-                    onPlayAgain = { config -> navigator.replaceTop(GameKey(config)) },
+                    onPlayAgain = { config -> navigator.replaceTop(GameKey(config, UUID.randomUUID().toString())) },
                     onReview = { sessionId -> navigator.push(SessionDetailKey(sessionId)) },
                 )
                 historyEntries(

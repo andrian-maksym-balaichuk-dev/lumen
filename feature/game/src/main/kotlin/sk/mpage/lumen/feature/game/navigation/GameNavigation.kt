@@ -10,6 +10,7 @@ import sk.mpage.lumen.feature.game.result.ResultRoute
 @Serializable
 public data class GameKey(
     val config: QuizConfig,
+    val launchId: String,
 ) : NavKey
 
 @Serializable
