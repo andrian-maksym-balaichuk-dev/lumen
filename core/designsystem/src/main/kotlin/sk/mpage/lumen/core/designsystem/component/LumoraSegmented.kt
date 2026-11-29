@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -65,7 +66,18 @@ public fun <T> LumoraSegmented(
                         Modifier.semantics {
                             collectionItemInfo = CollectionItemInfo(0, 1, index, 1)
                         },
-                    label = { Text(text = label(option), maxLines = 2, textAlign = TextAlign.Center) },
+                    label = {
+                        Text(
+                            text = label(option),
+                            maxLines = 1,
+                            textAlign = TextAlign.Center,
+                            autoSize =
+                                TextAutoSize.StepBased(
+                                    minFontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                    maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+                                ),
+                        )
+                    },
                 )
             }
         }

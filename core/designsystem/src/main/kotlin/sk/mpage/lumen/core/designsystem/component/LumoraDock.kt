@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import sk.mpage.lumen.core.designsystem.icon.LumoraIcons
+import sk.mpage.lumen.core.designsystem.layout.LumoraWindow
 import sk.mpage.lumen.core.designsystem.preview.LumoraPreviews
 import sk.mpage.lumen.core.designsystem.preview.PreviewSurface
 import sk.mpage.lumen.core.designsystem.theme.Lumora
@@ -176,7 +177,7 @@ public fun LumoraDock(
 public val LumoraDockClearance: Dp
     @Composable
     @ReadOnlyComposable
-    get() = Lumora.sizes.xxxl
+    get() = if (LumoraWindow.usesRail) Lumora.spacing.lg else Lumora.sizes.xxxl
 
 @LumoraPreviews
 @Composable

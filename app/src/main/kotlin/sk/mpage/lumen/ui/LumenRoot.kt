@@ -1,6 +1,8 @@
 package sk.mpage.lumen.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,6 +19,8 @@ import sk.mpage.lumen.core.designsystem.component.AuraBackground
 import sk.mpage.lumen.core.designsystem.component.LocalHazeState
 import sk.mpage.lumen.core.designsystem.component.LumoraDock
 import sk.mpage.lumen.core.designsystem.component.LumoraDockItem
+import sk.mpage.lumen.core.designsystem.component.LumoraRail
+import sk.mpage.lumen.core.designsystem.layout.LumoraWindow
 import sk.mpage.lumen.core.designsystem.modifier.hazeBackground
 import sk.mpage.lumen.feature.game.navigation.ResultKey
 import sk.mpage.lumen.ui.navigation.LumenNavDisplay
@@ -42,25 +46,31 @@ internal fun LumenRoot(
     val hazeState = rememberHazeState()
 
     CompositionLocalProvider(LocalHazeState provides hazeState) {
+        val items =
+            TopLevelDestination.entries.map { destination ->
+                LumoraDockItem(
+                    label = stringResource(destination.labelRes),
+                    iconRes = destination.iconRes,
+                    badgeDescription =
+                        stringResource(R.string.awards_streak_at_risk)
+                            .takeIf { streakAtRisk && destination == TopLevelDestination.AWARDS },
+                )
+            }
+        val selectedIndex = current?.let(TopLevelDestination.entries::indexOf)
+        val onSelect = { index: Int -> navigator.selectTab(TopLevelDestination.entries[index]) }
         Box(modifier = modifier.fillMaxSize()) {
             AuraBackground(Modifier.fillMaxSize().hazeBackground(hazeState))
-            LumenNavDisplay(backStack = backStack, navigator = navigator)
-            if (current != null) {
-                LumoraDock(
-                    items =
-                        TopLevelDestination.entries.map { destination ->
-                            LumoraDockItem(
-                                label = stringResource(destination.labelRes),
-                                iconRes = destination.iconRes,
-                                badgeDescription =
-                                    stringResource(R.string.awards_streak_at_risk)
-                                        .takeIf { streakAtRisk && destination == TopLevelDestination.AWARDS },
-                            )
-                        },
-                    selectedIndex = TopLevelDestination.entries.indexOf(current),
-                    onItemSelected = { navigator.selectTab(TopLevelDestination.entries[it]) },
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
+            val usesRail = LumoraWindow.usesRail
+            Row(Modifier.fillMaxSize()) {
+                if (usesRail && selectedIndex != null) {
+                    LumoraRail(items, selectedIndex, onSelect, Modifier.align(Alignment.CenterVertically))
+                }
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    LumenNavDisplay(backStack = backStack, navigator = navigator)
+                    if (!usesRail && selectedIndex != null) {
+                        LumoraDock(items, selectedIndex, onSelect, Modifier.align(Alignment.BottomCenter))
+                    }
+                }
             }
         }
     }

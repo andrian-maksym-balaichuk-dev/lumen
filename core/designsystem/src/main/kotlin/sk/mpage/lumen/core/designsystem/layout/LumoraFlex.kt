@@ -3,7 +3,9 @@ package sk.mpage.lumen.core.designsystem.layout
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -59,17 +61,22 @@ public fun LumoraFlex(
         val fit = ((maxWidth + columnGap) / (minItemWidth + columnGap)).toInt().coerceAtLeast(1)
         val items = itemsFor(fit)
         val columns = fit.coerceAtMost(items.size.coerceAtLeast(1))
-        FlowRow(
+        Column(
             modifier =
                 Modifier
                     .widthIn(max = maxItemWidth * columns + columnGap * (columns - 1))
                     .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(columnGap),
             verticalArrangement = Arrangement.spacedBy(rowGap),
-            itemVerticalAlignment = itemAlignment,
-            maxItemsInEachRow = columns,
         ) {
-            items.forEach { item -> Box(Modifier.weight(1f)) { item() } }
+            items.chunked(columns).forEach { row ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(columnGap),
+                    verticalAlignment = itemAlignment,
+                ) {
+                    row.forEach { item -> Box(Modifier.weight(1f)) { item() } }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
     }
 }

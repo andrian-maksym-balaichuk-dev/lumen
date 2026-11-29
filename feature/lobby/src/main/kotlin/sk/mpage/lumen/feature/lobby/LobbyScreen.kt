@@ -141,16 +141,6 @@ internal fun LobbyScreen(
                     visible = state.isOffline,
                     modifier = Modifier.padding(horizontal = Lumora.spacing.gutterCompact),
                 )
-                if (state.streak != null) {
-                    StreakCard(
-                        streak = state.streak,
-                        modifier =
-                            Modifier
-                                .padding(horizontal = Lumora.spacing.gutterCompact)
-                                .padding(top = Lumora.spacing.lg)
-                                .widthIn(max = Lumora.spacing.contentMaxWidth),
-                    )
-                }
                 LumoraFlex(
                     itemsFor = { columns ->
                         val mode: @Composable () -> Unit = { ModeSection(state, onAction) }
@@ -158,10 +148,12 @@ internal fun LobbyScreen(
                         val type: @Composable () -> Unit = { TypeSection(state, onAction) }
                         val category: @Composable () -> Unit = { CategorySection(state, onAction) }
                         val start: @Composable () -> Unit = { StartButton(state, onAction) }
+                        val streak: (@Composable () -> Unit)? = state.streak?.let { { StreakCard(it) } }
                         if (columns >= 2) {
                             listOf(
                                 {
                                     Column(verticalArrangement = Arrangement.spacedBy(Lumora.spacing.xxl)) {
+                                        streak?.invoke()
                                         mode()
                                         difficulty()
                                         type()
@@ -171,7 +163,7 @@ internal fun LobbyScreen(
                                 category,
                             )
                         } else {
-                            listOfNotNull(mode, difficulty, type, category, start.takeIf { compactHeight })
+                            listOfNotNull(streak, mode, difficulty, type, category, start.takeIf { compactHeight })
                         }
                     },
                     modifier =
