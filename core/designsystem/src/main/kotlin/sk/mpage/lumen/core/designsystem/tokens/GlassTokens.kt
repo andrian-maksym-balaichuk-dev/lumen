@@ -54,7 +54,7 @@ internal object GlassTokens {
             }
         val shadow = if (darkTheme) Color.Black.copy(alpha = 0.40f) else Color(0xFF0B0C12).copy(alpha = 0.12f)
         if (!enabled) {
-            val fallback = GlassMaterial(surfaceContainerHigh.copy(alpha = 0.96f), 0.dp)
+            val fallback = GlassMaterial(surfaceContainerHigh, 0.dp)
             return LumoraGlass(false, fallback, fallback, fallback, fallback, highlight, shadow)
         }
         return if (darkTheme) {

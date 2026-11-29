@@ -55,6 +55,8 @@ internal class ProfileViewModel
                     reminderStatus = reminders,
                     themeMode = prefs.themeMode,
                     dynamicColor = prefs.dynamicColor,
+                    reduceMotion = prefs.reduceMotion,
+                    reduceTransparency = prefs.reduceTransparency,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileUiState.Loading)
 
@@ -90,6 +92,14 @@ internal class ProfileViewModel
 
                 is ProfileAction.DynamicColorChanged -> {
                     viewModelScope.launch { settings.setDynamicColor(action.enabled) }
+                }
+
+                is ProfileAction.ReduceMotionChanged -> {
+                    viewModelScope.launch { settings.setReduceMotion(action.enabled) }
+                }
+
+                is ProfileAction.ReduceTransparencyChanged -> {
+                    viewModelScope.launch { settings.setReduceTransparency(action.enabled) }
                 }
             }
         }

@@ -17,6 +17,8 @@ internal sealed interface ProfileUiState {
         val reminderStatus: ReminderStatus = ReminderStatus(),
         val themeMode: ThemeMode = ThemeMode.SYSTEM,
         val dynamicColor: Boolean = false,
+        val reduceMotion: Boolean? = null,
+        val reduceTransparency: Boolean = false,
     ) : ProfileUiState
 }
 
@@ -48,6 +50,14 @@ internal sealed interface ProfileAction {
     ) : ProfileAction
 
     data class DynamicColorChanged(
+        val enabled: Boolean,
+    ) : ProfileAction
+
+    data class ReduceMotionChanged(
+        val enabled: Boolean,
+    ) : ProfileAction
+
+    data class ReduceTransparencyChanged(
         val enabled: Boolean,
     ) : ProfileAction
 }

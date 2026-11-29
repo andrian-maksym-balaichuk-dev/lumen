@@ -52,4 +52,8 @@
     <string name="profile_about">O aplikácii</string>
     <string name="profile_attribution">Otázky: Open Trivia DB</string>
     <string name="profile_attribution_license">Licencia CC BY-SA 4.0</string>
+    <string name="profile_reduce_transparency">Obmedziť priehľadnosť</string>
+    <string name="profile_reduce_transparency_subtitle">Plné plochy namiesto skla</string>
+    <string name="profile_reduce_motion">Obmedziť pohyb</string>
+    <string name="profile_reduce_motion_subtitle">Bez trasenia, plávania a konfiet</string>
 </resources>

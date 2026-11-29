@@ -15,6 +15,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import sk.mpage.lumen.core.designsystem.theme.LumoraTheme
+import sk.mpage.lumen.core.designsystem.theme.rememberSystemReduceMotion
 import sk.mpage.lumen.core.model.ThemeMode
 import sk.mpage.lumen.core.work.notification.NotificationExtras
 import sk.mpage.lumen.feature.lobby.navigation.LobbyKey
@@ -50,7 +51,12 @@ class MainActivity : ComponentActivity() {
                     navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
                 )
             }
-            LumoraTheme(darkTheme = darkTheme, dynamicColor = settings?.dynamicColor == true) {
+            LumoraTheme(
+                darkTheme = darkTheme,
+                dynamicColor = settings?.dynamicColor == true,
+                reduceTransparency = settings?.reduceTransparency == true,
+                reduceMotion = settings?.reduceMotion ?: rememberSystemReduceMotion(),
+            ) {
                 when (startup) {
                     StartupUiState.Loading -> {
                         Unit

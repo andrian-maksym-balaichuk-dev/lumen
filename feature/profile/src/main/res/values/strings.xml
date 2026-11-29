@@ -51,4 +51,8 @@
     <string name="profile_about">About</string>
     <string name="profile_attribution">Questions: Open Trivia DB</string>
     <string name="profile_attribution_license">Licensed under CC BY-SA 4.0</string>
+    <string name="profile_reduce_transparency">Reduce transparency</string>
+    <string name="profile_reduce_transparency_subtitle">Solid surfaces instead of glass</string>
+    <string name="profile_reduce_motion">Reduce motion</string>
+    <string name="profile_reduce_motion_subtitle">No shaking, drifting or confetti</string>
 </resources>

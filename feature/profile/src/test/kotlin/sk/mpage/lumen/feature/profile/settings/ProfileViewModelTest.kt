@@ -80,6 +80,20 @@ class ProfileViewModelTest {
         }
 
     @Test
+    fun `reduce motion and transparency are saved`() =
+        runTest {
+            viewModel.uiState.test {
+                skipItems(2)
+
+                viewModel.onAction(ProfileAction.ReduceMotionChanged(true))
+                assertEquals(true, (awaitItem() as ProfileUiState.Content).reduceMotion)
+
+                viewModel.onAction(ProfileAction.ReduceTransparencyChanged(true))
+                assertEquals(true, (awaitItem() as ProfileUiState.Content).reduceTransparency)
+            }
+        }
+
+    @Test
     fun `reminder switches are saved`() =
         runTest {
             viewModel.uiState.test {

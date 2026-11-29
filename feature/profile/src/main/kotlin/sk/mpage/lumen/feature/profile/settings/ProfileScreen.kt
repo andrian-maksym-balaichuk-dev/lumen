@@ -48,6 +48,7 @@ import sk.mpage.lumen.core.designsystem.modifier.hazeContent
 import sk.mpage.lumen.core.designsystem.preview.LumoraPreviews
 import sk.mpage.lumen.core.designsystem.preview.PreviewSurface
 import sk.mpage.lumen.core.designsystem.theme.Lumora
+import sk.mpage.lumen.core.designsystem.theme.rememberSystemReduceMotion
 import sk.mpage.lumen.core.model.Avatar
 import sk.mpage.lumen.core.model.ManualCheck
 import sk.mpage.lumen.core.model.ReminderStatus
@@ -201,6 +202,18 @@ private fun AppearanceCard(
             subtitle = stringResource(R.string.profile_dynamic_color_subtitle),
             checked = state.dynamicColor,
             onCheckedChange = { onAction(ProfileAction.DynamicColorChanged(it)) },
+        )
+        SwitchItem(
+            title = stringResource(R.string.profile_reduce_transparency),
+            subtitle = stringResource(R.string.profile_reduce_transparency_subtitle),
+            checked = state.reduceTransparency,
+            onCheckedChange = { onAction(ProfileAction.ReduceTransparencyChanged(it)) },
+        )
+        SwitchItem(
+            title = stringResource(R.string.profile_reduce_motion),
+            subtitle = stringResource(R.string.profile_reduce_motion_subtitle),
+            checked = state.reduceMotion ?: rememberSystemReduceMotion(),
+            onCheckedChange = { onAction(ProfileAction.ReduceMotionChanged(it)) },
         )
     }
 }
