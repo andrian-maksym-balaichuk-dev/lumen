@@ -110,29 +110,40 @@ class OpenTdbQuestionRepositoryTest {
         }
 
     @Test
-    fun `an exhausted token is reset and the request retried`() =
+    fun `an exhausted token is retried without a token and reset afterwards`() =
         runTest {
             storeToken("t1")
             server.enqueue(questions(code = 4))
-            server.enqueue(token("t1"))
             server.enqueue(questions(code = 0))
+            server.enqueue(token("t1"))
 
             assertIs<FeedResult.Next>(feed().next())
-            server.takeRequest()
-            assertEquals("/api_token.php?command=reset&token=t1", server.takeRequest().target)
-            assertEquals(3, server.requestCount)
+            assertTrue(server.takeRequest().target.endsWith("token=t1"))
+            assertFalse("token" in server.takeRequest().target)
+            assertEquals("/api_token.php?command=reset&token=t1", server.takeRequest(10, TimeUnit.SECONDS)?.target)
         }
 
     @Test
-    fun `a token still exhausted after a reset is no results`() =
+    fun `an exhausted token with too few questions is no results without a reset`() =
         runTest {
             storeToken("t1")
             server.enqueue(questions(code = 4))
-            server.enqueue(token("t1"))
-            server.enqueue(questions(code = 4))
+            server.enqueue(questions(code = 1))
 
             assertEquals(FeedResult.Failed(DataError.NoResults), feed().next())
-            assertEquals(3, server.requestCount)
+            assertEquals(2, server.requestCount)
+        }
+
+    @Test
+    fun `settings with too few questions fail at once the next time`() =
+        runTest {
+            storeToken("t1")
+            server.enqueue(questions(code = 4))
+            server.enqueue(questions(code = 1))
+            assertEquals(FeedResult.Failed(DataError.NoResults), feed().next())
+
+            assertEquals(FeedResult.Failed(DataError.NoResults), feed().next())
+            assertEquals(2, server.requestCount)
         }
 
     @Test

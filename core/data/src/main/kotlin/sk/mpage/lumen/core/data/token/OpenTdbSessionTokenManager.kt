@@ -35,6 +35,10 @@ internal class OpenTdbSessionTokenManager
             }
         }
 
+        fun resetInBackground() {
+            appScope.launch { reset() }
+        }
+
         suspend fun onTokenNotFound() {
             mutex.withLock {
                 current = null

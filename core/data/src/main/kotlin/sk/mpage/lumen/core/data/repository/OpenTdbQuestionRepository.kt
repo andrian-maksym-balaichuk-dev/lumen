@@ -18,12 +18,16 @@ import sk.mpage.lumen.core.domain.repository.QuestionRepository
 import sk.mpage.lumen.core.model.Difficulty
 import sk.mpage.lumen.core.model.GameMode
 import sk.mpage.lumen.core.model.Question
+import sk.mpage.lumen.core.model.QuestionType
 import sk.mpage.lumen.core.model.QuizConfig
 import sk.mpage.lumen.core.network.OpenTdbRemoteDataSource
 import sk.mpage.lumen.core.network.model.RemoteQuestions
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.random.Random
 
+@Singleton
 internal class OpenTdbQuestionRepository
     @Inject
     constructor(
@@ -33,6 +37,8 @@ internal class OpenTdbQuestionRepository
         private val random: Random,
         @Dispatcher(LumenDispatcher.Default) private val default: CoroutineDispatcher,
     ) : QuestionRepository {
+        private val tooFewQuestions = ConcurrentHashMap.newKeySet<Query>()
+
         override fun feed(
             config: QuizConfig,
             scope: CoroutineScope,
@@ -47,8 +53,23 @@ internal class OpenTdbQuestionRepository
             config: QuizConfig,
             amount: Int,
         ): AppResult<List<Question>> {
+            val query = Query(config.categoryId, config.difficulty, config.type, amount)
+            if (query in tooFewQuestions) return AppResult.Failure(DataError.NoResults)
+            return load(config, amount).also {
+                if (it ==
+                    AppResult.Failure(DataError.NoResults)
+                ) {
+                    tooFewQuestions += query
+                }
+            }
+        }
+
+        private suspend fun load(
+            config: QuizConfig,
+            amount: Int,
+        ): AppResult<List<Question>> {
             var token = tokens.current()
-            var reset = false
+            var exhausted = false
             repeat(TOKEN_ATTEMPTS) {
                 val result =
                     remote.questions(
@@ -65,7 +86,10 @@ internal class OpenTdbQuestionRepository
                     }
                 when (response) {
                     is RemoteQuestions.Loaded -> {
-                        if (token == null) tokens.requestInBackground()
+                        when {
+                            exhausted -> tokens.resetInBackground()
+                            token == null -> tokens.requestInBackground()
+                        }
                         return withContext(default) { map(response, config, amount) }
                     }
 
@@ -75,9 +99,8 @@ internal class OpenTdbQuestionRepository
                     }
 
                     RemoteQuestions.TokenExhausted -> {
-                        if (reset) return AppResult.Failure(DataError.NoResults)
-                        reset = true
-                        token = tokens.reset()
+                        exhausted = true
+                        token = null
                     }
                 }
             }
@@ -94,6 +117,13 @@ internal class OpenTdbQuestionRepository
             if (questions.any { it == null }) return AppResult.Failure(DataError.Serialization)
             return AppResult.Success(questions.filterNotNull())
         }
+
+        private data class Query(
+            val categoryId: Int?,
+            val difficulty: Difficulty,
+            val type: QuestionType,
+            val amount: Int,
+        )
 
         private companion object {
             const val TOKEN_ATTEMPTS = 2
